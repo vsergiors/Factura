@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factura Personalizable</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f0f0; display: flex; justify-content: center; padding: 20px; }
+  #factura { background: white; padding: 20px; width: 600px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+  h1 { text-align: center; }
+  .info, .productos, .total { margin-bottom: 20px; }
+  .productos table { width: 100%; border-collapse: collapse; }
+  .productos th, .productos td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  .productos th { background: #eee; }
+  input { width: 100%; border: none; outline: none; background: transparent; }
+  button { padding: 10px 20px; border: none; border-radius: 5px; background: #4CAF50; color: white; cursor: pointer; }
+  button:hover { background: #45a049; }
+</style>
+</head>
+<body>
+
+<div id="factura">
+  <h1 contenteditable="true">Factura</h1>
+  
+  <div class="info">
+    <p>Cliente: <span contenteditable="true">Nombre Cliente</span></p>
+    <p>Fecha: <span contenteditable="true">29/11/2025</span></p>
+    <p>Factura #: <span contenteditable="true">001</span></p>
+  </div>
+  
+  <div class="productos">
+    <table id="tablaProductos">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Precio (€)</th>
+          <th>Subtotal (€)</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td contenteditable="true">Camiseta</td>
+          <td contenteditable="true" oninput="calcularSubtotal(this)">1</td>
+          <td contenteditable="true" oninput="calcularSubtotal(this)">25</td>
+          <td class="subtotal">25</td>
+          <td><button onclick="eliminarFila(this)">Eliminar</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <button onclick="agregarProducto()">Agregar Producto</button>
+  </div>
+  
+  <div class="total">
+    <h3>Total: €<span id="total">25</span></h3>
+  </div>
+  
+  <button id="descargar">Descargar PNG</button>
+</div>
+
+<script>
+  function calcularSubtotal(cell) {
+    const row = cell.parentElement;
+    const qty = parseFloat(row.cells[1].innerText) || 0;
+    const price = parseFloat(row.cells[2].innerText) || 0;
+    row.cells[3].innerText = (qty * price).toFixed(2);
+    calcularTotal();
+  }
+
+  function calcularTotal() {
+    let total = 0;
+    document.querySelectorAll('.subtotal').forEach(td => total += parseFloat(td.innerText));
+    document.getElementById('total').innerText = total.toFixed(2);
+  }
+
+  function agregarProducto() {
+    const table = document.getElementById('tablaProductos').querySelector('tbody');
+    const row = table.insertRow();
+    row.innerHTML = `
+      <td contenteditable="true">Nuevo Producto</td>
+      <td contenteditable="true" oninput="calcularSubtotal(this)">1</td>
+      <td contenteditable="true" oninput="calcularSubtotal(this)">0</td>
+      <td class="subtotal">0</td>
+      <td><button onclick="eliminarFila(this)">Eliminar</button></td>
+    `;
+  }
+
+  function eliminarFila(btn) {
+    btn.parentElement.parentElement.remove();
+    calcularTotal();
+  }
+
+  document.getElementById("descargar").onclick = () => {
+    html2canvas(document.getElementById("factura")).then(canvas => {
+      const link = document.createElement("a");
+      link.download = "factura.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+  };
+</script>
+
+</body>
+</html>
